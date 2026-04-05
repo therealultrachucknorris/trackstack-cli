@@ -1,0 +1,22 @@
+# TrackStack CLI — Account Configuration
+# Copy to ~/.config/trackstack/accounts.toml and fill in your values.
+#
+# To find your IDs:
+# 1. Open my.trackstack.app in Chrome
+# 2. Open DevTools (F12) → Network tab
+# 3. Click around the app (Inbox, Discover, etc.)
+# 4. Look at requests to the Lambda URL — your IDs are in headers and payloads:
+#    - x-workspace-id header = your workspace_id
+#    - userId in request body = your user_id
+#    - senderInboxId in request body = your sender_inbox_id
+
+[default]
+user_id = "your-user-id-here"
+workspace_id = "your-workspace-id-here"
+sender_inbox_id = "your-sender-inbox-id-here"
+
+# Add more accounts if needed:
+# [label-account]
+# user_id = "..."
+# workspace_id = "..."
+# sender_inbox_id = "..."
