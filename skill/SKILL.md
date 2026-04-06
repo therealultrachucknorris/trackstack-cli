@@ -162,18 +162,31 @@ Save a CONFIG.json alongside:
 
 ### Step 3: Enrich Followers (Haiku Agents)
 
-Read RAW_LIST.json. Split into batches of 50. For each batch, launch a Haiku agent:
+Read RAW_LIST.json. Split into batches of 50. Each batch JSON MUST include `name`, `inboxId`, `instagramHandle`, AND `country` from the raw data.
+
+For each batch, launch a Haiku agent with this EXACT prompt template:
 
 ```
 Agent(
   model="haiku",
   run_in_background=true,
-  prompt="Look up Instagram follower counts for DJs. Read <batch_file>.
-  For each artist with instagramHandle, WebSearch '[handle] Instagram' and extract follower count.
-  For those without, search '[name] DJ Instagram followers'.
-  Write ALL results to <enriched_file>.json as:
-  [{\"name\": \"...\", \"inboxId\": \"...\", \"instagramHandle\": \"...\", \"followers\": 12500}, ...]
-  Set followers to null if not found. Include ALL artists."
+  prompt="""Look up Instagram follower counts for DJs. Read <batch_file>.
+
+RULES — FOLLOW EXACTLY:
+1. Each artist has an instagramHandle from TrackStack. This is their REAL, VERIFIED handle.
+2. For each artist WITH a handle: WebSearch "instagram.com/[EXACT_HANDLE]" (e.g. "instagram.com/guru_ofc")
+3. From the search results, ONLY accept follower counts that reference the EXACT handle.
+   - If the result shows a DIFFERENT handle (e.g. you searched guru_ofc but found guruofc_), set followers to null.
+   - If the result shows a different person/country than expected, set followers to null.
+4. Each artist also has a country code (e.g. "IT" for Italy, "BR" for Brazil). If the Instagram profile
+   clearly belongs to someone in a DIFFERENT country, set followers to null — it's the wrong person.
+5. For artists WITHOUT a handle (null): search "[name] DJ Instagram followers" but mark confidence as LOW.
+   Only accept if the result clearly matches a DJ/producer, not a random person with the same name.
+6. When in doubt, set followers to null. False negatives are fine. False positives waste sends.
+
+Write ALL results to <enriched_file>.json as:
+[{"name": "...", "inboxId": "...", "instagramHandle": "...", "country": "...", "followers": 12500}, ...]
+Set followers to null if not found or uncertain. Include ALL artists from the batch."""
 )
 ```
 
