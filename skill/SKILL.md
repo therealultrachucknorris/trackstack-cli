@@ -162,7 +162,17 @@ Save a CONFIG.json alongside:
 
 ### Step 3: Enrich Followers (Haiku Agents)
 
-Read RAW_LIST.json. Split into batches of 50. Each batch JSON MUST include `name`, `inboxId`, `instagramHandle`, AND `country` from the raw data.
+Read RAW_LIST.json. Split into batches of 50. **Copy ALL fields from the raw data into each batch** — especially `name`, `inboxId`, `instagramHandle`, `country`, and `spotifyArtistId`. Do NOT strip fields. The batch files should be slices of the raw list, not reconstructed objects.
+
+Example batch prep (Python):
+```python
+import json
+data = json.load(open('campaigns/<name>/RAW_LIST.json'))
+for i in range(0, len(data), 50):
+    batch = data[i:i+50]  # Keep ALL fields as-is
+    with open(f'campaigns/<name>/batch_{i//50 + 1}.json', 'w') as f:
+        json.dump(batch, f, indent=2)
+```
 
 For each batch, launch a Haiku agent with this EXACT prompt template:
 
